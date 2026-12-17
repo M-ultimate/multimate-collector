@@ -64,10 +64,35 @@ type Config struct {
 	} `json:"credentials"`
 }
 
+const usageText = `M-Ultimate Eye of God agentless collector (SNMPv3, Syslog, LLDP)
+
+usage: multimate-collector <command> [options]
+
+commands:
+  enroll    enroll this collector with a one-time token
+  run       poll the declared targets and forward syslog
+  version   print the version
+  help      show this help
+
+options:
+  -config string      config file (default "/etc/multimate/collector.json")
+  -token-env string   env var holding the one-time token (enroll only) (default "MULTIMATE_ENROLL_TOKEN")
+
+Only targets returned by the server are polled. SNMPv3 authPriv only.
+`
+
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: multimate-collector enroll|run -config FILE")
+		fmt.Fprint(os.Stderr, usageText)
 		os.Exit(2)
+	}
+	switch os.Args[1] {
+	case "help", "-h", "--help":
+		fmt.Print(usageText)
+		return
+	case "version":
+		fmt.Println("multimate-collector", version)
+		return
 	}
 	fs := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
 	cfgPath := fs.String("config", "/etc/multimate/collector.json", "config file")
