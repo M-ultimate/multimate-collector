@@ -1,0 +1,17 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: multimate-collector }
+      - uses: actions/checkout@v4
+        with: { repository: M-ultimate/multimate-contracts, path: multimate-contracts }
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24", cache-dependency-path: multimate-collector/go.sum }
+      - run: make check build
+        working-directory: multimate-collector
